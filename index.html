@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiquidezForce - Centro de Comando de Supervivencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen p-4">
+    
+    <!-- Main Container -->
+    <div id="mainApp">
+        <!-- Header -->
+        <header class="glass-panel rounded-xl p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h1 class="text-4xl font-black text-emerald-400 neon-text mb-1">💎 LiquidezForce</h1>
+                    <p class="text-gray-400 text-sm">Centro de Comando de Supervivencia - Global Finance War Room</p>
+                </div>
+                <div class="flex gap-3">
+                    <select id="currencySelector" class="px-4 py-2 rounded-lg text-emerald-400 font-semibold bg-slate-800 border border-emerald-400/30">
+                        <option value="PEN">🇵🇪 PEN (Sol)</option>
+                        <option value="USD">🇺🇸 USD</option>
+                        <option value="MXN">🇲🇽 MXN</option>
+                        <option value="COP">🇨🇴 COP</option>
+                        <option value="CLP">🇨🇱 CLP</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Radar de Oxígeno (Runway) -->
+        <div class="glass-panel rounded-xl p-6 mb-6 pulse-glow">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                <span>🎯</span> Radar de Oxígeno (Runway)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="metric-card glass-panel rounded-lg p-4">
+                    <div class="text-gray-400 text-sm mb-1">Saldo Actual</div>
+                    <div id="currentBalance" class="text-3xl font-bold text-emerald-400">S/ 0</div>
+                </div>
+                <div class="metric-card glass-panel rounded-lg p-4">
+                    <div class="text-gray-400 text-sm mb-1">Burn Rate Mensual</div>
+                    <div id="burnRate" class="text-3xl font-bold text-rose-400">S/ 0</div>
+                </div>
+                <div class="metric-card glass-panel rounded-lg p-4 danger-glow" id="runwayCard">
+                    <div class="text-gray-400 text-sm mb-1">Meses de Vida</div>
+                    <div id="runway" class="text-3xl font-bold text-white">∞</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sincronía del Imperio -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                <span>🔗</span> Sincronía del Imperio
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="importFromSueldoPro()" class="btn-cyber bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+                    📊 Importar desde SueldoPro
+                </button>
+                <button onclick="importFromMarginMaster()" class="btn-cyber bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg">
+                    💰 Importar desde MarginMaster
+                </button>
+            </div>
+        </div>
+
+        <!-- Configuración Base -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4">⚙️ Configuración Base</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Saldo Inicial</label>
+                    <input type="number" id="initialBalance" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="50000">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Ingresos Mensuales</label>
+                    <input type="number" id="monthlyIncome" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="30000">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Gastos Operativos</label>
+                    <input type="number" id="operatingExpenses" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="15000">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Nómina Mensual</label>
+                    <input type="number" id="payroll" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="8000">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Impuestos Mensuales</label>
+                    <input type="number" id="taxes" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="2000">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Tasa de Crecimiento (%)</label>
+                    <input type="number" id="growthRate" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="5" step="0.5">
+                </div>
+            </div>
+            <button onclick="calculateProjection()" class="mt-4 w-full bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-3 px-6 rounded-lg btn-cyber">
+                🚀 CALCULAR PROYECCIÓN
+            </button>
+        </div>
+
+        <!-- Modo Cisne Negro (War Room) -->
+        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-rose-500">
+            <h2 class="text-2xl font-bold text-rose-400 mb-4 flex items-center gap-2">
+                <span>⚡</span> Modo Cisne Negro (War Room)
+            </h2>
+            <p class="text-gray-400 text-sm mb-4">Simula escenarios extremos y ve cómo tu negocio sobrevive</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="applyPandemic()" class="btn-cyber bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg">
+                    🦠 Impacto Pandemia
+                </button>
+                <button onclick="applyHyperGrowth()" class="btn-cyber bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded-lg">
+                    🚀 Hiper-Crecimiento
+                </button>
+                <button onclick="applyCrisisCobranza()" class="btn-cyber bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg">
+                    ⏰ Crisis de Cobranza
+                </button>
+            </div>
+            <button onclick="resetScenario()" class="mt-4 w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg btn-cyber">
+                🔄 Resetear Escenario
+            </button>
+        </div>
+
+        <!-- Motor de Eventos -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📅 Motor de Eventos Puntuales</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Mes</label>
+                    <select id="eventMonth" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30">
+                        <option value="1">Mes 1</option>
+                        <option value="2">Mes 2</option>
+                        <option value="3">Mes 3</option>
+                        <option value="4">Mes 4</option>
+                        <option value="5">Mes 5</option>
+                        <option value="6">Mes 6</option>
+                        <option value="7">Mes 7</option>
+                        <option value="8">Mes 8</option>
+                        <option value="9">Mes 9</option>
+                        <option value="10">Mes 10</option>
+                        <option value="11">Mes 11</option>
+                        <option value="12">Mes 12</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Descripción</label>
+                    <input type="text" id="eventDescription" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" placeholder="ej. Gratificación">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-sm block mb-2">Monto</label>
+                    <input type="number" id="eventAmount" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" placeholder="10000">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="addEvent()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-2 px-4 rounded-lg btn-cyber">
+                        ➕ Agregar
+                    </button>
+                </div>
+            </div>
+            <div id="eventsList" class="space-y-2"></div>
+        </div>
+
+        <!-- IA Advisor -->
+        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-yellow-500">
+            <h2 class="text-2xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                <span>🤖</span> IA Advisor (Insight Engine)
+            </h2>
+            <div id="aiInsights" class="space-y-3 text-gray-300">
+                <p class="text-gray-500 italic">Ejecuta una proyección para recibir insights de la IA...</p>
+            </div>
+        </div>
+
+        <!-- Gráfico Principal -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📈 Proyección de Flujo de Caja (12 Meses)</h2>
+            <div class="h-96">
+                <canvas id="cashflowChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Desglose Mensual -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📊 Desglose Mensual</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm" id="breakdownTable">
+                    <thead>
+                        <tr class="border-b border-emerald-400/30">
+                            <th class="text-left py-3 px-4 text-gray-400">Mes</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Ingresos</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Gastos Op.</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Nómina</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Impuestos</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Eventos</th>
+                            <th class="text-right py-3 px-4 text-gray-400">Saldo Final</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdownBody" class="text-white">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Exportación -->
+        <div class="glass-panel rounded-xl p-6 mb-6">
+            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📤 Exportación Pro</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="saveScenario()" class="btn-cyber bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+                    💾 Guardar Escenario
+                </button>
+                <button onclick="loadScenario()" class="btn-cyber bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg">
+                    📂 Cargar Escenario
+                </button>
+                <button onclick="exportImage()" class="btn-cyber bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg">
+                    🖼️ Exportar Imagen
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer Legal Sutil -->
+        <footer class="glass-panel rounded-xl p-4 text-center text-gray-500 text-xs">
+            <p>LiquidezForce es una herramienta de simulación. Consulte profesionales para decisiones financieras importantes.</p>
+            <p class="mt-1 text-emerald-400/50">© 2026 LiquidezForce</p>
+        </footer>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
