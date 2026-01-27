@@ -3,1027 +3,667 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LiquidezForce - Centro de Comando de Supervivencia</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        
-        * {
-            font-family: 'Inter', sans-serif;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            overflow-x: hidden;
-        }
-        
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(52, 211, 153, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-        }
-        
-        .neon-text {
-            text-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
-        }
-        
-        .pulse-glow {
-            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% {
-                box-shadow: 0 0 20px rgba(52, 211, 153, 0.4);
-            }
-            50% {
-                box-shadow: 0 0 40px rgba(52, 211, 153, 0.8);
-            }
-        }
-        
-        .danger-glow {
-            box-shadow: 0 0 20px rgba(244, 63, 94, 0.5);
-        }
-        
-        .metric-card {
-            transition: all 0.3s ease;
-        }
-        
-        .metric-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 40px rgba(52, 211, 153, 0.3);
-        }
-        
-        .btn-cyber {
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-cyber::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s;
-        }
-        
-        .btn-cyber:hover::before {
-            left: 100%;
-        }
-        
-        .btn-cyber:hover {
-            transform: translateY(-2px);
-        }
-        
-        input[type="number"], 
-        input[type="text"], 
-        select {
-            background: rgba(30, 41, 59, 0.7);
-            border: 1px solid rgba(52, 211, 153, 0.3);
-            transition: all 0.3s ease;
-        }
-        
-        input[type="number"]:focus, 
-        input[type="text"]:focus, 
-        select:focus {
-            outline: none;
-            border-color: #34d399;
-            box-shadow: 0 0 15px rgba(52, 211, 153, 0.4);
-        }
-        
-        .event-item {
-            background: rgba(30, 41, 59, 0.5);
-            border-left: 3px solid #34d399;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            transition: all 0.3s ease;
-        }
-        
-        .event-item:hover {
-            background: rgba(30, 41, 59, 0.8);
-            transform: translateX(5px);
-        }
-        
-        .insight-card {
-            background: rgba(251, 191, 36, 0.1);
-            border-left: 4px solid #fbbf24;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            transition: all 0.3s ease;
-        }
-        
-        .insight-card:hover {
-            background: rgba(251, 191, 36, 0.2);
-        }
-        
-        .insight-critical {
-            background: rgba(244, 63, 94, 0.1);
-            border-left-color: #f43f5e;
-        }
-        
-        .insight-success {
-            background: rgba(52, 211, 153, 0.1);
-            border-left-color: #34d399;
-        }
-        
-        .news-item {
-            background: rgba(30, 41, 59, 0.5);
-            border-left: 3px solid #3b82f6;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        
-        .news-item:hover {
-            background: rgba(30, 41, 59, 0.8);
-            border-left-color: #60a5fa;
-        }
-        
-        .health-score {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto;
-        }
-        
-        .health-circle {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: conic-gradient(
-                #34d399 0deg,
-                #34d399 var(--score-deg),
-                rgba(30, 41, 59, 0.3) var(--score-deg),
-                rgba(30, 41, 59, 0.3) 360deg
-            );
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-        
-        .health-circle::before {
-            content: '';
-            position: absolute;
-            width: 160px;
-            height: 160px;
-            background: #0f172a;
-            border-radius: 50%;
-        }
-        
-        .health-score-value {
-            position: relative;
-            z-index: 1;
-            font-size: 3rem;
-            font-weight: 800;
-            color: #34d399;
-            text-shadow: 0 0 20px rgba(52, 211, 153, 0.6);
-        }
-        
-        @keyframes scoreUp {
-            from { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            to { transform: scale(1); }
-        }
-        
-        .score-animation {
-            animation: scoreUp 0.5s ease;
-        }
-        
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: rgba(52, 211, 153, 0.5);
-            border-radius: 5px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(52, 211, 153, 0.8);
-        }
-        
-        @media (max-width: 768px) {
-            .health-score {
-                width: 150px;
-                height: 150px;
-            }
-            .health-circle::before {
-                width: 120px;
-                height: 120px;
-            }
-            .health-score-value {
-                font-size: 2rem;
-            }
-        }
-    </style>
-</head>
-<body class="min-h-screen p-4">
+    <meta name="description" content="Liquidez Force - Tu Reloj de Supervivencia Financiera. Proyección de flujo de caja con IA para empresas en Perú 2026.">
+    <meta name="keywords" content="flujo de caja, cash flow, finanzas, Perú, proyección financiera, liquidez">
+    <meta name="author" content="Pentagon Financial Systems">
+    <title>Liquidez Force ⚡ Reloj de Supervivencia Financiera | Perú 2026</title>
     
-    <!-- Main Container -->
-    <div id="mainApp">
-        <!-- Header -->
-        <header class="glass-panel rounded-xl p-6 mb-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div>
-                    <h1 class="text-4xl font-black text-emerald-400 neon-text mb-1">💎 LiquidezForce</h1>
-                    <p class="text-gray-400 text-sm">Centro de Comando de Supervivencia - Global Finance War Room</p>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Data & Script -->
+    <script src="data.js"></script>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body class="bg-ultra-dark text-gray-100">
+
+    <!-- ============================================
+         PENTAGON NAVIGATION
+         ============================================ -->
+    <nav class="pentagon-nav sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl">⚡</div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gradient">Liquidez Force</h1>
+                        <p class="text-xs text-gray-400">Reloj de Supervivencia Financiera</p>
+                    </div>
                 </div>
-                <div class="flex gap-3">
-                    <select id="currencySelector" class="px-4 py-2 rounded-lg text-emerald-400 font-semibold bg-slate-800 border border-emerald-400/30">
-                        <option value="PEN">🇵🇪 PEN (Sol)</option>
-                        <option value="USD">🇺🇸 USD</option>
-                        <option value="MXN">🇲🇽 MXN</option>
-                        <option value="COP">🇨🇴 COP</option>
-                        <option value="CLP">🇨🇱 CLP</option>
+                
+                <!-- Pentagon Links -->
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="#" class="pentagon-link pentagon-link-active">
+                        <span class="text-sm font-semibold">💧 Liquidez</span>
+                    </a>
+                    <a href="sueldopro.html" class="pentagon-link">
+                        <span class="text-sm font-semibold">👥 SueldoPro</span>
+                    </a>
+                    <a href="marginaxis.html" class="pentagon-link">
+                        <span class="text-sm font-semibold">📊 MarginAxis</span>
+                    </a>
+                    <a href="taxmaster.html" class="pentagon-link">
+                        <span class="text-sm font-semibold">🏛️ TaxMaster</span>
+                    </a>
+                    <a href="debtforge.html" class="pentagon-link">
+                        <span class="text-sm font-semibold">💳 DebtForge</span>
+                    </a>
+                </div>
+                
+                <!-- Currency Selector -->
+                <div class="flex items-center gap-3">
+                    <select id="currencySelector" class="bg-gray-800 border border-blue-500 text-blue-400 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="PEN">🇵🇪 PEN (S/)</option>
+                        <option value="USD">🇺🇸 USD ($)</option>
+                        <option value="MXN">🇲🇽 MXN ($)</option>
+                        <option value="COP">🇨🇴 COP ($)</option>
+                        <option value="CLP">🇨🇱 CLP ($)</option>
+                        <option value="EUR">🇪🇺 EUR (€)</option>
+                        <option value="BRL">🇧🇷 BRL (R$)</option>
                     </select>
-                    <button onclick="shareScenario()" class="btn-cyber bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         MAIN CONTAINER
+         ============================================ -->
+    <main class="container mx-auto px-4 py-8 relative z-10">
+        
+        <!-- ============================================
+             HERO SECTION - HEALTH SCORE
+             ============================================ -->
+        <section class="glass-panel p-8 mb-8 pulse-glow">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                
+                <!-- Health Score Circle -->
+                <div class="lg:col-span-1 flex flex-col items-center">
+                    <div class="health-score mb-4">
+                        <div class="health-circle" id="healthCircle" style="--score-deg: 0deg;">
+                            <div class="health-score-value" id="healthScoreValue">0</div>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold text-center mb-1" id="healthScoreLabel">Calculando...</h3>
+                    <p class="text-sm text-gray-400 text-center">Score de Salud Financiera</p>
+                </div>
+                
+                <!-- Key Metrics -->
+                <div class="lg:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- Current Balance -->
+                    <div class="glass-card p-4 metric-card">
+                        <div class="metric-icon mb-3">💰</div>
+                        <div class="metric-label mb-1">Saldo Actual</div>
+                        <div class="metric-value" id="currentBalance">S/ 0.00</div>
+                    </div>
+                    
+                    <!-- Burn Rate -->
+                    <div class="glass-card p-4 metric-card">
+                        <div class="metric-icon mb-3">🔥</div>
+                        <div class="metric-label mb-1">Burn Rate</div>
+                        <div class="metric-value text-red-400" id="burnRate">S/ 0.00</div>
+                    </div>
+                    
+                    <!-- Runway -->
+                    <div class="glass-card p-4 metric-card" id="runwayCard">
+                        <div class="metric-icon mb-3">🚀</div>
+                        <div class="metric-label mb-1">Runway</div>
+                        <div class="metric-value" id="runway">∞ meses</div>
+                    </div>
+                    
+                    <!-- Daily Burn -->
+                    <div class="glass-card p-4 metric-card">
+                        <div class="metric-icon mb-3">📅</div>
+                        <div class="metric-label mb-1">Burn Diario</div>
+                        <div class="metric-value text-orange-400" id="dailyBurn">S/ 0.00</div>
+                    </div>
+                    
+                    <!-- Cash Days -->
+                    <div class="glass-card p-4 metric-card">
+                        <div class="metric-icon mb-3">⏱️</div>
+                        <div class="metric-label mb-1">Días de Caja</div>
+                        <div class="metric-value text-cyan-400" id="cashDays">∞ días</div>
+                    </div>
+                    
+                    <!-- Final Balance (12 months) -->
+                    <div class="glass-card p-4 metric-card">
+                        <div class="metric-icon mb-3">🎯</div>
+                        <div class="metric-label mb-1">Balance 12M</div>
+                        <div class="metric-value" id="finalBalance">S/ 0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contextual Advice -->
+            <div class="mt-6 p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
+                <div class="flex items-start gap-3">
+                    <div class="text-2xl">🤖</div>
+                    <div>
+                        <h4 class="font-bold text-blue-400 mb-1">IA Advisor</h4>
+                        <p class="text-sm text-gray-300" id="healthAdvice">
+                            Ingresa tus datos financieros para recibir análisis personalizado...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             INPUT SECTION - FINANCIAL DATA
+             ============================================ -->
+        <section class="glass-panel p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold flex items-center gap-3">
+                    <span>📊</span>
+                    <span class="text-gradient">Datos Financieros</span>
+                </h2>
+                <div class="flex gap-2">
+                    <button onclick="importAllPentagonData()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                        🔗 Pentagon Sync
+                    </button>
+                    <button onclick="calculateProjection()" class="btn-cyber btn-primary px-6 py-2 rounded-lg text-sm font-bold">
+                        ⚡ Calcular Proyección
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Initial Balance -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        💰 Saldo Inicial (Caja Actual)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="initialBalance" 
+                        class="w-full rounded-lg"
+                        placeholder="50000"
+                        step="100"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Tu liquidez actual disponible</p>
+                </div>
+                
+                <!-- Monthly Income -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        📈 Ingresos Mensuales
+                    </label>
+                    <input 
+                        type="number" 
+                        id="monthlyIncome" 
+                        class="w-full rounded-lg"
+                        placeholder="30000"
+                        step="100"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Ventas o ingresos recurrentes</p>
+                </div>
+                
+                <!-- Operating Expenses -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        🏢 Gastos Operativos
+                    </label>
+                    <input 
+                        type="number" 
+                        id="operatingExpenses" 
+                        class="w-full rounded-lg"
+                        placeholder="8000"
+                        step="100"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Alquiler, servicios, insumos</p>
+                </div>
+                
+                <!-- Payroll -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        👥 Planilla (Nómina)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="payroll" 
+                        class="w-full rounded-lg"
+                        placeholder="12000"
+                        step="100"
+                    >
+                    <div class="flex items-center justify-between mt-1">
+                        <p class="text-xs text-gray-500">Total de sueldos mensuales</p>
+                        <button onclick="importFromSueldoPro()" class="text-xs text-blue-400 hover:text-blue-300">
+                            Importar de SueldoPro →
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Taxes -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        🏛️ Impuestos Mensuales
+                    </label>
+                    <input 
+                        type="number" 
+                        id="taxes" 
+                        class="w-full rounded-lg"
+                        placeholder="3000"
+                        step="100"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">IGV, Renta, tributos</p>
+                </div>
+                
+                <!-- Growth Rate -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">
+                        📊 Tasa de Crecimiento (%)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="growthRate" 
+                        class="w-full rounded-lg"
+                        placeholder="5"
+                        step="0.5"
+                        value="0"
+                    >
+                    <p class="text-xs text-gray-500 mt-1">Crecimiento mensual proyectado</p>
+                </div>
+            </div>
+            
+            <!-- Quick Import Actions -->
+            <div class="mt-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+                <div class="flex flex-wrap gap-3 items-center justify-center">
+                    <button onclick="importFromSueldoPro()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                        👥 Importar SueldoPro
+                    </button>
+                    <button onclick="importFromMarginMaster()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                        📊 Importar MarginAxis
+                    </button>
+                    <button onclick="saveScenario()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                        💾 Guardar Escenario
+                    </button>
+                    <button onclick="loadScenario()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                        📂 Cargar Escenario
+                    </button>
+                    <button onclick="shareScenario()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
                         🔗 Compartir
                     </button>
                 </div>
             </div>
-        </header>
+        </section>
 
-        <!-- Score de Salud Financiera -->
-        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-emerald-500">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4 text-center flex items-center justify-center gap-2">
-                <span>🏆</span> Score de Salud Financiera
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="flex items-center justify-center">
-                    <div class="health-score">
-                        <div class="health-circle" id="healthCircle" style="--score-deg: 0deg">
-                            <div class="health-score-value" id="healthScoreValue">0</div>
+        <!-- ============================================
+             CHART SECTION - CASHFLOW PROJECTION
+             ============================================ -->
+        <section class="glass-panel p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold flex items-center gap-3">
+                    <span>📈</span>
+                    <span class="text-gradient">Proyección de Flujo de Caja - 12 Meses</span>
+                </h2>
+                <button onclick="exportImage()" class="btn-cyber btn-secondary px-4 py-2 rounded-lg text-sm">
+                    🖼️ Exportar PNG
+                </button>
+            </div>
+            
+            <div class="chart-container relative" style="height: 400px;">
+                <canvas id="cashflowChart"></canvas>
+                <div class="chart-overlay"></div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             TWO COLUMN LAYOUT
+             ============================================ -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            
+            <!-- LEFT COLUMN (2/3) -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- AI INSIGHTS -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-3 mb-6">
+                        <span>🤖</span>
+                        <span class="text-gradient">Insights de IA</span>
+                    </h2>
+                    <div id="aiInsights" class="space-y-4">
+                        <div class="text-center text-gray-500 py-8">
+                            <div class="text-4xl mb-2">🔍</div>
+                            <div>Calcula una proyección para ver insights personalizados</div>
                         </div>
                     </div>
-                </div>
-                <div class="flex flex-col justify-center space-y-3">
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-400">Runway Saludable</span>
-                        <span id="runwayScore" class="text-white font-bold">0/25</span>
-                    </div>
-                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div id="runwayBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                </section>
+                
+                <!-- SCENARIO SANDBOX -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-3 mb-4">
+                        <span>🎮</span>
+                        <span class="text-gradient">Sandbox de Escenarios "What-If"</span>
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-6">
+                        Simula diferentes escenarios para prepararte ante cualquier eventualidad
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Pandemic -->
+                        <button onclick="applyPandemic()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">🦠</div>
+                                <div>
+                                    <h4 class="font-bold">Pandemia</h4>
+                                    <p class="text-xs text-gray-400">Ventas al 0% por 3 meses</p>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <!-- Hypergrowth -->
+                        <button onclick="applyHyperGrowth()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">🚀</div>
+                                <div>
+                                    <h4 class="font-bold">Hiper-Crecimiento</h4>
+                                    <p class="text-xs text-gray-400">2x ventas, +30% costos</p>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <!-- Cobranza Crisis -->
+                        <button onclick="applyCrisisCobranza()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">⏰</div>
+                                <div>
+                                    <h4 class="font-bold">Crisis de Cobranza</h4>
+                                    <p class="text-xs text-gray-400">Pagos retrasados 60 días</p>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <!-- Recession -->
+                        <button onclick="applyRecession()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">📉</div>
+                                <div>
+                                    <h4 class="font-bold">Recesión</h4>
+                                    <p class="text-xs text-gray-400">Ventas -40%</p>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <!-- Expansion -->
+                        <button onclick="applyExpansion()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">🌎</div>
+                                <div>
+                                    <h4 class="font-bold">Expansión</h4>
+                                    <p class="text-xs text-gray-400">+50% costos, +80% ingresos</p>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <!-- Cost Optimization -->
+                        <button onclick="applyCostOptimization()" class="glass-card p-4 text-left hover-lift">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="text-3xl">✂️</div>
+                                <div>
+                                    <h4 class="font-bold">Optimización</h4>
+                                    <p class="text-xs text-gray-400">-25% gastos operativos</p>
+                                </div>
+                            </div>
+                        </button>
                     </div>
                     
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-400">Flujo Positivo</span>
-                        <span id="flowScore" class="text-white font-bold">0/25</span>
-                    </div>
-                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div id="flowBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                    
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-400">Crecimiento</span>
-                        <span id="growthScore" class="text-white font-bold">0/25</span>
-                    </div>
-                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div id="growthBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                    
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-400">Estabilidad</span>
-                        <span id="stabilityScore" class="text-white font-bold">0/25</span>
-                    </div>
-                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div id="stabilityBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Radar de Oxígeno (Runway) -->
-        <div class="glass-panel rounded-xl p-6 mb-6 pulse-glow">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
-                <span>🎯</span> Radar de Oxígeno (Runway)
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="metric-card glass-panel rounded-lg p-4">
-                    <div class="text-gray-400 text-sm mb-1">Saldo Actual</div>
-                    <div id="currentBalance" class="text-3xl font-bold text-emerald-400">S/ 0</div>
-                </div>
-                <div class="metric-card glass-panel rounded-lg p-4">
-                    <div class="text-gray-400 text-sm mb-1">Burn Rate Mensual</div>
-                    <div id="burnRate" class="text-3xl font-bold text-rose-400">S/ 0</div>
-                </div>
-                <div class="metric-card glass-panel rounded-lg p-4 danger-glow" id="runwayCard">
-                    <div class="text-gray-400 text-sm mb-1">Meses de Vida</div>
-                    <div id="runway" class="text-3xl font-bold text-white">∞</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Noticias Financieras en Tiempo Real -->
-        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-blue-500">
-            <h2 class="text-2xl font-bold text-blue-400 mb-4 flex items-center gap-2">
-                <span>📰</span> Guerra Financiera - Noticias en Tiempo Real
-            </h2>
-            <div id="newsContainer" class="space-y-3">
-                <p class="text-gray-500 italic">Cargando noticias financieras...</p>
-            </div>
-        </div>
-
-        <!-- Sincronía del Imperio -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
-                <span>🔗</span> Sincronía del Imperio
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button onclick="importFromSueldoPro()" class="btn-cyber bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
-                    📊 Importar desde SueldoPro
-                </button>
-                <button onclick="importFromMarginMaster()" class="btn-cyber bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg">
-                    💰 Importar desde MarginMaster
-                </button>
-            </div>
-        </div>
-
-        <!-- Configuración Base -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4">⚙️ Configuración Base</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Saldo Inicial</label>
-                    <input type="number" id="initialBalance" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="50000">
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Ingresos Mensuales</label>
-                    <input type="number" id="monthlyIncome" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="30000">
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Gastos Operativos</label>
-                    <input type="number" id="operatingExpenses" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="15000">
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Nómina Mensual</label>
-                    <input type="number" id="payroll" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="8000">
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Impuestos Mensuales</label>
-                    <input type="number" id="taxes" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="2000">
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Tasa de Crecimiento (%)</label>
-                    <input type="number" id="growthRate" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" value="5" step="0.5">
-                </div>
-            </div>
-            <button onclick="calculateProjection()" class="mt-4 w-full bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-3 px-6 rounded-lg btn-cyber">
-                🚀 CALCULAR PROYECCIÓN
-            </button>
-        </div>
-
-        <!-- Modo Cisne Negro (War Room) -->
-        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-rose-500">
-            <h2 class="text-2xl font-bold text-rose-400 mb-4 flex items-center gap-2">
-                <span>⚡</span> Modo Cisne Negro (War Room)
-            </h2>
-            <p class="text-gray-400 text-sm mb-4">Simula escenarios extremos y ve cómo tu negocio sobrevive</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button onclick="applyPandemic()" class="btn-cyber bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg">
-                    🦠 Impacto Pandemia
-                </button>
-                <button onclick="applyHyperGrowth()" class="btn-cyber bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded-lg">
-                    🚀 Hiper-Crecimiento
-                </button>
-                <button onclick="applyCrisisCobranza()" class="btn-cyber bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg">
-                    ⏰ Crisis de Cobranza
-                </button>
-            </div>
-            <button onclick="resetScenario()" class="mt-4 w-full bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg btn-cyber">
-                🔄 Resetear Escenario
-            </button>
-        </div>
-
-        <!-- Motor de Eventos -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📅 Motor de Eventos Puntuales</h2>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Mes</label>
-                    <select id="eventMonth" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30">
-                        <option value="1">Mes 1</option>
-                        <option value="2">Mes 2</option>
-                        <option value="3">Mes 3</option>
-                        <option value="4">Mes 4</option>
-                        <option value="5">Mes 5</option>
-                        <option value="6">Mes 6</option>
-                        <option value="7">Mes 7</option>
-                        <option value="8">Mes 8</option>
-                        <option value="9">Mes 9</option>
-                        <option value="10">Mes 10</option>
-                        <option value="11">Mes 11</option>
-                        <option value="12">Mes 12</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Descripción</label>
-                    <input type="text" id="eventDescription" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" placeholder="ej. Gratificación">
-                </div>
-                <div>
-                    <label class="text-gray-400 text-sm block mb-2">Monto</label>
-                    <input type="number" id="eventAmount" class="w-full px-4 py-2 rounded-lg text-white bg-slate-800 border border-emerald-400/30" placeholder="10000">
-                </div>
-                <div class="flex items-end">
-                    <button onclick="addEvent()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-2 px-4 rounded-lg btn-cyber">
-                        ➕ Agregar
+                    <button onclick="resetScenario()" class="btn-cyber btn-danger w-full mt-4 py-3 rounded-lg font-bold">
+                        🔄 Resetear a Condiciones Normales
                     </button>
-                </div>
+                </section>
+                
+                <!-- CASH LEAKAGE ANALYSIS -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-2xl font-bold flex items-center gap-3 mb-4">
+                        <span>💸</span>
+                        <span class="text-gradient">Análisis de Fugas de Efectivo</span>
+                    </h2>
+                    <p class="text-sm text-gray-400 mb-6">
+                        Identifica dónde se va tu dinero mensualmente
+                    </p>
+                    <div id="cashLeakage">
+                        <div class="text-center text-gray-500 py-8">
+                            <div class="text-4xl mb-2">🔍</div>
+                            <div>Calcula una proyección para ver el análisis</div>
+                        </div>
+                    </div>
+                </section>
             </div>
-            <div id="eventsList" class="space-y-2"></div>
-        </div>
-
-        <!-- IA Advisor -->
-        <div class="glass-panel rounded-xl p-6 mb-6 border-2 border-yellow-500">
-            <h2 class="text-2xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
-                <span>🤖</span> IA Advisor (Insight Engine)
-            </h2>
-            <div id="aiInsights" class="space-y-3 text-gray-300">
-                <p class="text-gray-500 italic">Ejecuta una proyección para recibir insights de la IA...</p>
-            </div>
-        </div>
-
-        <!-- Gráfico Principal -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📈 Proyección de Flujo de Caja (12 Meses)</h2>
-            <div class="h-96">
-                <canvas id="cashflowChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Desglose Mensual -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📊 Desglose Mensual</h2>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm" id="breakdownTable">
-                    <thead>
-                        <tr class="border-b border-emerald-400/30">
-                            <th class="text-left py-3 px-4 text-gray-400">Mes</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Ingresos</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Gastos Op.</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Nómina</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Impuestos</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Eventos</th>
-                            <th class="text-right py-3 px-4 text-gray-400">Saldo Final</th>
-                        </tr>
-                    </thead>
-                    <tbody id="breakdownBody" class="text-white">
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Exportación -->
-        <div class="glass-panel rounded-xl p-6 mb-6">
-            <h2 class="text-2xl font-bold text-emerald-400 mb-4">📤 Exportación Pro</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button onclick="saveScenario()" class="btn-cyber bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
-                    💾 Guardar Escenario
-                </button>
-                <button onclick="loadScenario()" class="btn-cyber bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg">
-                    📂 Cargar Escenario
-                </button>
-                <button onclick="exportImage()" class="btn-cyber bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg">
-                    🖼️ Exportar Imagen
-                </button>
-            </div>
-        </div>
-
-        <!-- Footer Legal Sutil -->
-        <footer class="glass-panel rounded-xl p-4 text-center text-gray-500 text-xs">
-            <p>LiquidezForce es una herramienta de simulación. Consulte profesionales para decisiones financieras importantes.</p>
-            <p class="mt-1 text-emerald-400/50">© 2026 LiquidezForce</p>
-        </footer>
-    </div>
-
-    <script>
-// Global State
-let chart = null;
-let exchangeRates = {PEN: 1, USD: 3.75, MXN: 0.22, COP: 0.00095, CLP: 0.0042};
-let currentCurrency = 'PEN';
-let currencySymbols = {PEN: 'S/', USD: '$', MXN: '$', COP: '$', CLP: '$'};
-let events = [];
-let scenarioActive = null;
-let projectionData = null;
-let healthScore = 0;
-
-// Initialize
-document.addEventListener('DOMContentLoaded', async () => {
-    await fetchExchangeRates();
-    await fetchFinancialNews();
-    setupEventListeners();
-    initChart();
-    loadFromURL();
-});
-
-async function fetchExchangeRates() {
-    try {
-        const response = await fetch('https://api.exchangerate-api.com/v4/latest/PEN');
-        const data = await response.json();
-        exchangeRates = {
-            PEN: 1,
-            USD: 1 / data.rates.USD,
-            MXN: 1 / data.rates.MXN,
-            COP: 1 / data.rates.COP,
-            CLP: 1 / data.rates.CLP
-        };
-    } catch (error) {
-        console.log('Using default exchange rates');
-    }
-}
-
-async function fetchFinancialNews() {
-    const container = document.getElementById('newsContainer');
-    try {
-        const response = await fetch('https://gnews.io/api/v4/search?q=economia+finanzas+inflacion&lang=es&max=5&apikey=demo');
-        const data = await response.json();
-        
-        if (data.articles && data.articles.length > 0) {
-            container.innerHTML = '';
-            data.articles.slice(0, 5).forEach(article => {
-                const div = document.createElement('div');
-                div.className = 'news-item';
-                div.onclick = () => window.open(article.url, '_blank');
-                div.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <span class="text-2xl">📰</span>
-                        <div class="flex-1">
-                            <h3 class="text-white font-semibold mb-1">${article.title}</h3>
-                            <p class="text-gray-400 text-sm mb-2">${article.description?.substring(0, 150)}...</p>
-                            <div class="flex justify-between items-center text-xs text-gray-500">
-                                <span>${article.source.name}</span>
-                                <span>${new Date(article.publishedAt).toLocaleDateString('es-PE')}</span>
+            
+            <!-- RIGHT COLUMN (1/3) -->
+            <div class="lg:col-span-1 space-y-8">
+                
+                <!-- SPECIAL EVENTS -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-xl font-bold flex items-center gap-3 mb-4">
+                        <span>📅</span>
+                        <span class="text-gradient">Eventos Especiales</span>
+                    </h2>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Mes</label>
+                            <select id="eventMonth" class="w-full rounded-lg text-sm">
+                                <option value="1">Enero</option>
+                                <option value="2">Febrero</option>
+                                <option value="3">Marzo</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Mayo</option>
+                                <option value="6">Junio</option>
+                                <option value="7">Julio</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Septiembre</option>
+                                <option value="10">Octubre</option>
+                                <option value="11">Noviembre</option>
+                                <option value="12">Diciembre</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Descripción</label>
+                            <input 
+                                type="text" 
+                                id="eventDescription" 
+                                class="w-full rounded-lg text-sm"
+                                placeholder="Ej: Compra de equipo"
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Monto (S/)</label>
+                            <input 
+                                type="number" 
+                                id="eventAmount" 
+                                class="w-full rounded-lg text-sm"
+                                placeholder="5000"
+                                step="100"
+                            >
+                        </div>
+                        
+                        <button onclick="addEvent()" class="btn-cyber btn-primary w-full py-2 rounded-lg text-sm font-bold">
+                            ➕ Agregar Evento
+                        </button>
+                    </div>
+                    
+                    <div class="border-t border-gray-700 pt-4">
+                        <h3 class="text-sm font-bold text-gray-400 mb-3">Eventos Registrados</h3>
+                        <div id="eventsList" class="space-y-2 max-h-64 overflow-y-auto">
+                            <!-- Events will be rendered here -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- QUICK STATS -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-xl font-bold flex items-center gap-3 mb-4">
+                        <span>⚡</span>
+                        <span class="text-gradient">Stats Rápidas</span>
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                            <div>
+                                <div class="text-xs text-gray-400">Score de Salud</div>
+                                <div class="text-xl font-bold text-blue-400" id="quickHealthScore">-</div>
+                            </div>
+                            <div class="text-3xl">🎯</div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                            <div>
+                                <div class="text-xs text-gray-400">Ahorro Proyectado</div>
+                                <div class="text-xl font-bold text-green-400" id="quickSavings">S/ 0</div>
+                            </div>
+                            <div class="text-3xl">💰</div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                            <div>
+                                <div class="text-xs text-gray-400">Eficiencia</div>
+                                <div class="text-xl font-bold text-cyan-400" id="quickEfficiency">-%</div>
+                            </div>
+                            <div class="text-3xl">⚙️</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- PERU 2026 CALENDAR -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-xl font-bold flex items-center gap-3 mb-4">
+                        <span>🇵🇪</span>
+                        <span class="text-gradient">Calendario Perú 2026</span>
+                    </h2>
+                    
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-2 p-2 bg-yellow-900/20 border-l-2 border-yellow-500 rounded">
+                            <span>📚</span>
+                            <div>
+                                <div class="font-semibold">Marzo</div>
+                                <div class="text-xs text-gray-400">Temporada escolar - Gastos altos</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-2 p-2 bg-red-900/20 border-l-2 border-red-500 rounded">
+                            <span>🏛️</span>
+                            <div>
+                                <div class="font-semibold">Mayo</div>
+                                <div class="text-xs text-gray-400">Declaración anual de impuestos</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-2 p-2 bg-blue-900/20 border-l-2 border-blue-500 rounded">
+                            <span>🎉</span>
+                            <div>
+                                <div class="font-semibold">Julio</div>
+                                <div class="text-xs text-gray-400">Fiestas Patrias</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-2 p-2 bg-purple-900/20 border-l-2 border-purple-500 rounded">
+                            <span>🛍️</span>
+                            <div>
+                                <div class="font-semibold">Noviembre</div>
+                                <div class="text-xs text-gray-400">Black Friday / Cyber</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-2 p-2 bg-green-900/20 border-l-2 border-green-500 rounded">
+                            <span>🎄</span>
+                            <div>
+                                <div class="font-semibold">Diciembre</div>
+                                <div class="text-xs text-gray-400">Campaña navideña - Pico de ventas</div>
                             </div>
                         </div>
                     </div>
-                `;
-                container.appendChild(div);
-            });
-        } else {
-            showFallbackNews();
-        }
-    } catch (error) {
-        showFallbackNews();
-    }
-}
+                </section>
+            </div>
+        </div>
 
-function showFallbackNews() {
-    const container = document.getElementById('newsContainer');
-    const fallbackNews = [
-        {title: 'Inflación global: Expectativas para 2026', desc: 'Expertos prevén una desaceleración en las tasas de inflación durante el primer trimestre.', source: 'Financial Times'},
-        {title: 'Tasas de interés en América Latina', desc: 'Los bancos centrales mantienen cautela ante la volatilidad del mercado.', source: 'Bloomberg'},
-        {title: 'Tipo de cambio muestra estabilidad', desc: 'Las monedas latinoamericanas se fortalecen frente al dólar.', source: 'Reuters'},
-        {title: 'Perspectivas económicas 2026', desc: 'FMI proyecta crecimiento moderado para economías emergentes.', source: 'IMF'},
-        {title: 'Inversión empresarial en alza', desc: 'Las empresas aumentan su gasto en tecnología y capacitación.', source: 'WSJ'}
-    ];
-    
-    container.innerHTML = '';
-    fallbackNews.forEach(article => {
-        const div = document.createElement('div');
-        div.className = 'news-item';
-        div.innerHTML = `
-            <div class="flex items-start gap-3">
-                <span class="text-2xl">📰</span>
-                <div class="flex-1">
-                    <h3 class="text-white font-semibold mb-1">${article.title}</h3>
-                    <p class="text-gray-400 text-sm mb-2">${article.desc}</p>
-                    <span class="text-xs text-gray-500">${article.source}</span>
+        <!-- ============================================
+             FOOTER
+             ============================================ -->
+        <footer class="glass-panel p-6 mt-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <div class="text-2xl">⚡</div>
+                    <h3 class="text-xl font-bold text-gradient">Liquidez Force</h3>
+                </div>
+                
+                <p class="text-sm text-gray-400 mb-4">
+                    Tu Reloj de Supervivencia Financiera | Parte del Pentágono Financiero
+                </p>
+                
+                <div class="flex flex-wrap items-center justify-center gap-4 mb-4">
+                    <span class="badge badge-primary">💧 Liquidez</span>
+                    <span class="badge badge-primary">👥 SueldoPro</span>
+                    <span class="badge badge-primary">📊 MarginAxis</span>
+                    <span class="badge badge-primary">🏛️ TaxMaster</span>
+                    <span class="badge badge-primary">💳 DebtForge</span>
+                </div>
+                
+                <div class="text-xs text-gray-500">
+                    <p>© 2026 Pentagon Financial Systems | Perú</p>
+                    <p class="mt-1">Proyecciones basadas en datos históricos y tendencias económicas del BCR</p>
+                </div>
+                
+                <div class="mt-4 flex items-center justify-center gap-4 text-sm text-gray-400">
+                    <button onclick="exportToPDF()" class="hover:text-blue-400 transition-colors">
+                        📄 Exportar PDF
+                    </button>
+                    <span>•</span>
+                    <button onclick="shareScenario()" class="hover:text-blue-400 transition-colors">
+                        🔗 Compartir
+                    </button>
+                    <span>•</span>
+                    <a href="#" class="hover:text-blue-400 transition-colors">
+                        💬 Soporte
+                    </a>
                 </div>
             </div>
-        `;
-        container.appendChild(div);
-    });
-}
+        </footer>
+    </main>
 
-function setupEventListeners() {
-    document.getElementById('currencySelector').addEventListener('change', (e) => {
-        currentCurrency = e.target.value;
-        if (projectionData) updateDisplay();
-    });
-}
-
-function initChart() {
-    const ctx = document.getElementById('cashflowChart').getContext('2d');
-    chart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: [],
-            datasets: [{
-                label: 'Saldo Proyectado',
-                data: [],
-                borderColor: '#34d399',
-                backgroundColor: 'rgba(52, 211, 153, 0.1)',
-                fill: true,
-                tension: 0.4,
-                borderWidth: 3,
-                pointRadius: 5,
-                pointBackgroundColor: '#34d399',
-                pointBorderColor: '#0f172a',
-                pointBorderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {labels: {color: '#94a3b8', font: {size: 14}}},
-                tooltip: {
-                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                    titleColor: '#34d399',
-                    bodyColor: '#e2e8f0',
-                    borderColor: '#34d399',
-                    borderWidth: 1,
-                    callbacks: {
-                        label: function(context) {
-                            const symbol = currencySymbols[currentCurrency];
-                            return symbol + ' ' + context.parsed.y.toLocaleString('es-PE', {minimumFractionDigits: 2});
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: false,
-                    grid: {color: 'rgba(52, 211, 153, 0.1)'},
-                    ticks: {
-                        color: '#94a3b8',
-                        callback: function(value) {
-                            const symbol = currencySymbols[currentCurrency];
-                            return symbol + ' ' + value.toLocaleString('es-PE');
-                        }
-                    }
-                },
-                x: {grid: {color: 'rgba(52, 211, 153, 0.1)'}, ticks: {color: '#94a3b8'}}
+    <!-- Load Script -->
+    <script src="script.js"></script>
+    
+    <!-- Update Quick Stats on calculation -->
+    <script>
+        // Extend updateDisplay to update quick stats
+        const originalUpdateDisplay = updateDisplay;
+        updateDisplay = function() {
+            originalUpdateDisplay();
+            
+            // Update quick stats
+            document.getElementById('quickHealthScore').textContent = healthScore.toFixed(0);
+            
+            if (projectionData) {
+                const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
+                const finalBalance = projectionData.balances[11];
+                const savings = finalBalance - initialBalance;
+                
+                document.getElementById('quickSavings').textContent = 
+                    'S/ ' + savings.toLocaleString('es-PE', { maximumFractionDigits: 0 });
+                
+                const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+                const totalExpenses = projectionData.operatingExpenses[0] + 
+                                     projectionData.payrolls[0] + 
+                                     projectionData.taxes[0];
+                const efficiency = monthlyIncome > 0 ? 
+                    ((monthlyIncome - totalExpenses) / monthlyIncome) * 100 : 0;
+                
+                document.getElementById('quickEfficiency').textContent = 
+                    efficiency.toFixed(1) + '%';
             }
-        }
-    });
-}
-
-function calculateProjection() {
-    const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
-    const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value) || 0;
-    const operatingExpenses = parseFloat(document.getElementById('operatingExpenses').value) || 0;
-    const payroll = parseFloat(document.getElementById('payroll').value) || 0;
-    const taxes = parseFloat(document.getElementById('taxes').value) || 0;
-    const growthRate = parseFloat(document.getElementById('growthRate').value) / 100 || 0;
-
-    projectionData = {months: [], balances: [], incomes: [], operatingExpenses: [], payrolls: [], taxes: [], eventAmounts: []};
-    let balance = initialBalance;
-    let income = monthlyIncome;
-
-    for (let i = 1; i <= 12; i++) {
-        if (i > 1) income *= (1 + growthRate);
-        const monthEvents = events.filter(e => e.month === i);
-        const eventTotal = monthEvents.reduce((sum, e) => sum + e.amount, 0);
-        let incomeModifier = 1, expenseModifier = 1, actualIncome = income;
-
-        if (scenarioActive === 'pandemic' && i <= 3) incomeModifier = 0;
-        if (scenarioActive === 'hypergrowth') {incomeModifier = 2; expenseModifier = 1.3;}
-        if (scenarioActive === 'cobranza') {
-            if (i <= 2) actualIncome = 0;
-            else actualIncome = projectionData.incomes[i - 3] || income;
-            incomeModifier = actualIncome / income;
-        }
-
-        const monthIncome = income * incomeModifier;
-        const monthExpenses = operatingExpenses * expenseModifier;
-        const monthPayroll = payroll * expenseModifier;
-        const monthTaxes = taxes;
-        balance += monthIncome - monthExpenses - monthPayroll - monthTaxes - eventTotal;
-
-        projectionData.months.push(`Mes ${i}`);
-        projectionData.balances.push(balance);
-        projectionData.incomes.push(monthIncome);
-        projectionData.operatingExpenses.push(monthExpenses);
-        projectionData.payrolls.push(monthPayroll);
-        projectionData.taxes.push(monthTaxes);
-        projectionData.eventAmounts.push(eventTotal);
-    }
-
-    updateDisplay();
-    generateAIInsights();
-    calculateHealthScore();
-}
-
-function calculateHealthScore() {
-    const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
-    const avgExpenses = (projectionData.operatingExpenses[0] + projectionData.payrolls[0] + projectionData.taxes[0]);
-    const runway = initialBalance > 0 && avgExpenses > 0 ? Math.floor(initialBalance / avgExpenses) : Infinity;
-    
-    let runwayScore = 0;
-    if (runway >= 12) runwayScore = 25;
-    else if (runway >= 6) runwayScore = 20;
-    else if (runway >= 3) runwayScore = 10;
-    else if (runway !== Infinity) runwayScore = 5;
-    
-    const positiveMonths = projectionData.balances.filter(b => b > 0).length;
-    const flowScore = Math.round((positiveMonths / 12) * 25);
-    
-    const growthRate = parseFloat(document.getElementById('growthRate').value) || 0;
-    let growthScore = 0;
-    if (growthRate >= 10) growthScore = 25;
-    else if (growthRate >= 5) growthScore = 20;
-    else if (growthRate >= 2) growthScore = 15;
-    else if (growthRate > 0) growthScore = 10;
-    
-    const avgIncome = projectionData.incomes.reduce((a, b) => a + b, 0) / 12;
-    const stabilityRatio = avgIncome / avgExpenses;
-    let stabilityScore = 0;
-    if (stabilityRatio >= 2) stabilityScore = 25;
-    else if (stabilityRatio >= 1.5) stabilityScore = 20;
-    else if (stabilityRatio >= 1.2) stabilityScore = 15;
-    else if (stabilityRatio >= 1) stabilityScore = 10;
-    
-    healthScore = runwayScore + flowScore + growthScore + stabilityScore;
-    updateHealthScoreDisplay(runwayScore, flowScore, growthScore, stabilityScore);
-}
-
-function updateHealthScoreDisplay(runwayScore, flowScore, growthScore, stabilityScore) {
-    const scoreElement = document.getElementById('healthScoreValue');
-    const circleElement = document.getElementById('healthCircle');
-    const scoreDeg = (healthScore / 100) * 360;
-    
-    scoreElement.classList.add('score-animation');
-    setTimeout(() => scoreElement.classList.remove('score-animation'), 500);
-    
-    scoreElement.textContent = healthScore;
-    circleElement.style.setProperty('--score-deg', scoreDeg + 'deg');
-    
-    const scoreColor = healthScore >= 75 ? '#34d399' : healthScore >= 50 ? '#fbbf24' : '#f43f5e';
-    scoreElement.style.color = scoreColor;
-    circleElement.style.background = `conic-gradient(${scoreColor} 0deg, ${scoreColor} ${scoreDeg}deg, rgba(30, 41, 59, 0.3) ${scoreDeg}deg, rgba(30, 41, 59, 0.3) 360deg)`;
-    
-    updateScoreBar('runway', runwayScore, 25);
-    updateScoreBar('flow', flowScore, 25);
-    updateScoreBar('growth', growthScore, 25);
-    updateScoreBar('stability', stabilityScore, 25);
-}
-
-function updateScoreBar(name, score, max) {
-    document.getElementById(name + 'Score').textContent = `${score}/${max}`;
-    document.getElementById(name + 'Bar').style.width = `${(score / max) * 100}%`;
-}
-
-function updateDisplay() {
-    if (!projectionData) return;
-    const rate = exchangeRates[currentCurrency];
-    const symbol = currencySymbols[currentCurrency];
-
-    chart.data.labels = projectionData.months;
-    chart.data.datasets[0].data = projectionData.balances.map(b => b / rate);
-    const colors = projectionData.balances.map(b => b >= 0 ? '#34d399' : '#f43f5e');
-    chart.data.datasets[0].pointBackgroundColor = colors;
-    chart.data.datasets[0].borderColor = colors[colors.length - 1];
-    chart.update();
-
-    const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
-    const avgExpenses = (projectionData.operatingExpenses[0] + projectionData.payrolls[0] + projectionData.taxes[0]);
-    const runway = initialBalance > 0 && avgExpenses > 0 ? Math.floor(initialBalance / avgExpenses) : Infinity;
-
-    document.getElementById('currentBalance').textContent = `${symbol} ${(initialBalance / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}`;
-    document.getElementById('burnRate').textContent = `${symbol} ${(avgExpenses / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}`;
-    document.getElementById('runway').textContent = runway === Infinity ? '∞' : `${runway} meses`;
-
-    const runwayCard = document.getElementById('runwayCard');
-    const runwayElement = document.getElementById('runway');
-    
-    if (runway < 3 && runway !== Infinity) {
-        runwayCard.classList.add('danger-glow');
-        runwayElement.className = 'text-3xl font-bold text-rose-400';
-    } else if (runway >= 6 || runway === Infinity) {
-        runwayCard.classList.remove('danger-glow');
-        runwayElement.className = 'text-3xl font-bold text-emerald-400';
-    } else {
-        runwayCard.classList.remove('danger-glow');
-        runwayElement.className = 'text-3xl font-bold text-white';
-    }
-
-    updateBreakdownTable(symbol, rate);
-}
-
-function updateBreakdownTable(symbol, rate) {
-    const tbody = document.getElementById('breakdownBody');
-    tbody.innerHTML = '';
-    
-    for (let i = 0; i < 12; i++) {
-        const row = document.createElement('tr');
-        row.className = 'border-b border-slate-700/50 hover:bg-slate-800/30 transition-colors';
-        const balance = projectionData.balances[i];
-        const balanceClass = balance >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        
-        row.innerHTML = `
-            <td class="py-3 px-4 font-semibold">${projectionData.months[i]}</td>
-            <td class="text-right py-3 px-4 text-emerald-400">${symbol} ${(projectionData.incomes[i] / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-            <td class="text-right py-3 px-4 text-rose-300">${symbol} ${(projectionData.operatingExpenses[i] / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-            <td class="text-right py-3 px-4 text-rose-300">${symbol} ${(projectionData.payrolls[i] / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-            <td class="text-right py-3 px-4 text-orange-300">${symbol} ${(projectionData.taxes[i] / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-            <td class="text-right py-3 px-4 text-yellow-300">${symbol} ${(projectionData.eventAmounts[i] / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-            <td class="text-right py-3 px-4 font-bold ${balanceClass}">${symbol} ${(balance / rate).toLocaleString('es-PE', {minimumFractionDigits: 2})}</td>
-        `;
-        tbody.appendChild(row);
-    }
-}
-
-function generateAIInsights() {
-    const insightsContainer = document.getElementById('aiInsights');
-    insightsContainer.innerHTML = '';
-    const insights = [];
-    const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
-    const avgExpenses = (projectionData.operatingExpenses[0] + projectionData.payrolls[0] + projectionData.taxes[0]);
-    const runway = initialBalance > 0 && avgExpenses > 0 ? Math.floor(initialBalance / avgExpenses) : Infinity;
-    
-    const firstNegativeMonth = projectionData.balances.findIndex(b => b < 0);
-    if (firstNegativeMonth !== -1) insights.push({type: 'critical', message: `⚠️ Alerta Crítica: Tu saldo se vuelve negativo en el mes ${firstNegativeMonth + 1}. Considera reducir gastos o buscar financiamiento.`});
-    
-    if (runway < 3 && runway !== Infinity) insights.push({type: 'critical', message: '🚨 Peligro: Tu runway es menor a 3 meses. Necesitas acción inmediata para asegurar la supervivencia.'});
-    else if (runway >= 6 || runway === Infinity) insights.push({type: 'success', message: '✅ Muy bien: Tu runway supera los 6 meses. Estás en una posición sólida.'});
-    else insights.push({type: 'warning', message: '⚠️ Advertencia: El margen de maniobra es ajustado. Mantén un colchón de emergencia.'});
-    
-    const avgIncome = projectionData.incomes.reduce((a, b) => a + b, 0) / projectionData.incomes.length;
-    const totalExpenses = projectionData.operatingExpenses[0] + projectionData.payrolls[0] + projectionData.taxes[0];
-    
-    if (totalExpenses > avgIncome) insights.push({type: 'critical', message: '🔴 Zona Roja: Los gastos superan los ingresos consistentemente. Revisa tu modelo de negocio.'});
-    else if (avgIncome > totalExpenses * 1.3) insights.push({type: 'success', message: '🎉 Excelente: Tu flujo de caja es saludable. Considera invertir el excedente.'});
-    
-    const recommendations = [
-        'Considera negociar mejores términos de pago con proveedores.',
-        'Explora opciones de financiamiento preventivo mientras estás en buena posición.',
-        'Revisa tus costos fijos mensuales para identificar oportunidades de ahorro.',
-        'Analiza implementar un sistema de cobros más agresivo para mejorar el flujo.',
-        'Evalúa diversificar tus fuentes de ingreso para reducir riesgo.'
-    ];
-    const randomRec = recommendations[Math.floor(Math.random() * recommendations.length)];
-    insights.push({type: 'info', message: '💡 ' + randomRec});
-    
-    insights.forEach(insight => {
-        const div = document.createElement('div');
-        div.className = `insight-card insight-${insight.type}`;
-        div.textContent = insight.message;
-        insightsContainer.appendChild(div);
-    });
-}
-
-function addEvent() {
-    const month = parseInt(document.getElementById('eventMonth').value);
-    const description = document.getElementById('eventDescription').value.trim();
-    const amount = parseFloat(document.getElementById('eventAmount').value);
-    
-    if (!description || !amount) {alert('Por favor completa todos los campos del evento'); return;}
-    
-    const event = {month, description, amount, id: Date.now()};
-    events.push(event);
-    document.getElementById('eventDescription').value = '';
-    document.getElementById('eventAmount').value = '';
-    renderEvents();
-    if (projectionData) calculateProjection();
-}
-
-function renderEvents() {
-    const container = document.getElementById('eventsList');
-    container.innerHTML = '';
-    events.forEach(event => {
-        const div = document.createElement('div');
-        div.className = 'event-item flex justify-between items-center';
-        div.innerHTML = `
-            <div>
-                <span class="text-emerald-400 font-semibold">Mes ${event.month}</span>
-                <span class="text-gray-400 mx-2">|</span>
-                <span class="text-white">${event.description}</span>
-                <span class="text-gray-400 mx-2">|</span>
-                <span class="text-rose-400 font-semibold">S/ ${event.amount.toLocaleString('es-PE')}</span>
-            </div>
-            <button onclick="removeEvent(${event.id})" class="text-rose-400 hover:text-rose-300 font-bold">✕</button>
-        `;
-        container.appendChild(div);
-    });
-}
-
-function removeEvent(id) {events = events.filter(e => e.id !== id); renderEvents(); if (projectionData) calculateProjection();}
-
-function applyPandemic() {scenarioActive = 'pandemic'; alert('🦠 Escenario Pandemia activado: Ventas al 0% por 3 meses'); if (projectionData) calculateProjection();}
-function applyHyperGrowth() {scenarioActive = 'hypergrowth'; alert('🚀 Escenario Hiper-Crecimiento activado: 2x ventas, +30% costos fijos'); if (projectionData) calculateProjection();}
-function applyCrisisCobranza() {scenarioActive = 'cobranza'; alert('⏰ Escenario Crisis de Cobranza activado: Ingresos retrasados 60 días'); if (projectionData) calculateProjection();}
-function resetScenario() {scenarioActive = null; alert('🔄 Escenario reseteado a condiciones normales'); if (projectionData) calculateProjection();}
-
-function importFromSueldoPro() {
-    const data = {monthlyTotal: 8000};
-    if (confirm('¿Importar datos desde SueldoPro?\n\nNómina: S/ ' + data.monthlyTotal.toLocaleString('es-PE'))) {
-        document.getElementById('payroll').value = data.monthlyTotal;
-        alert('✅ Datos importados exitosamente desde SueldoPro');
-    }
-}
-
-function importFromMarginMaster() {
-    const data = {totalRevenue: 30000, totalCost: 15000};
-    if (confirm('¿Importar datos desde MarginMaster?\n\nIngresos Totales: S/ ' + data.totalRevenue.toLocaleString('es-PE'))) {
-        document.getElementById('monthlyIncome').value = data.totalRevenue;
-        document.getElementById('operatingExpenses').value = data.totalCost;
-        alert('✅ Datos importados exitosamente desde MarginMaster');
-    }
-}
-
-function shareScenario() {
-    const scenario = {
-        ib: document.getElementById('initialBalance').value,
-        mi: document.getElementById('monthlyIncome').value,
-        oe: document.getElementById('operatingExpenses').value,
-        p: document.getElementById('payroll').value,
-        t: document.getElementById('taxes').value,
-        gr: document.getElementById('growthRate').value,
-        e: JSON.stringify(events),
-        s: scenarioActive
-    };
-    
-    const params = new URLSearchParams(scenario).toString();
-    const url = window.location.origin + window.location.pathname + '?' + params;
-    
-    navigator.clipboard.writeText(url).then(() => {
-        alert('🔗 ¡Enlace copiado al portapapeles!\n\nComparte este enlace con tu socio o contador para que vean tu escenario exacto.');
-    }).catch(() => {
-        prompt('Copia este enlace para compartir:', url);
-    });
-}
-
-function loadFromURL() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('ib')) {
-        document.getElementById('initialBalance').value = params.get('ib');
-        document.getElementById('monthlyIncome').value = params.get('mi');
-        document.getElementById('operatingExpenses').value = params.get('oe');
-        document.getElementById('payroll').value = params.get('p');
-        document.getElementById('taxes').value = params.get('t');
-        document.getElementById('growthRate').value = params.get('gr');
-        try {events = JSON.parse(params.get('e') || '[]');} catch(e) {events = [];}
-        scenarioActive = params.get('s') || null;
-        renderEvents();
-        setTimeout(() => {calculateProjection(); alert('📂 Escenario compartido cargado exitosamente');}, 500);
-    }
-}
-
-function saveScenario() {
-    const scenarioName = prompt('Nombre para este escenario:');
-    if (!scenarioName) return;
-    const scenario = {
-        name: scenarioName,
-        date: new Date().toISOString(),
-        initialBalance: document.getElementById('initialBalance').value,
-        monthlyIncome: document.getElementById('monthlyIncome').value,
-        operatingExpenses: document.getElementById('operatingExpenses').value,
-        payroll: document.getElementById('payroll').value,
-        taxes: document.getElementById('taxes').value,
-        growthRate: document.getElementById('growthRate').value,
-        events: events,
-        scenarioActive: scenarioActive
-    };
-    const scenarios = JSON.parse(localStorage.getItem('liquidezforce_scenarios') || '[]');
-    scenarios.push(scenario);
-    localStorage.setItem('liquidezforce_scenarios', JSON.stringify(scenarios));
-    alert('💾 Escenario guardado exitosamente: ' + scenarioName);
-}
-
-function loadScenario() {
-    const scenarios = JSON.parse(localStorage.getItem('liquidezforce_scenarios') || '[]');
-    if (scenarios.length === 0) {alert('No hay escenarios guardados'); return;}
-    const list = scenarios.map((s, i) => `${i + 1}. ${s.name} (${new Date(s.date).toLocaleDateString('es-PE')})`).join('\n');
-    const selection = prompt('Selecciona un escenario:\n\n' + list + '\n\nIngresa el número:');
-    if (!selection) return;
-    const index = parseInt(selection) - 1;
-    if (index < 0 || index >= scenarios.length) {alert('Selección inválida'); return;}
-    const scenario = scenarios[index];
-    document.getElementById('initialBalance').value = scenario.initialBalance;
-    document.getElementById('monthlyIncome').value = scenario.monthlyIncome;
-    document.getElementById('operatingExpenses').value = scenario.operatingExpenses;
-    document.getElementById('payroll').value = scenario.payroll;
-    document.getElementById('taxes').value = scenario.taxes;
-    document.getElementById('growthRate').value = scenario.growthRate;
-    events = scenario.events || [];
-    scenarioActive = scenario.scenarioActive || null;
-    renderEvents();
-    calculateProjection();
-    alert('📂 Escenario cargado exitosamente: ' + scenario.name);
-}
-
-function exportImage() {
-    const canvas = document.getElementById('cashflowChart');
-    const url = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.download = 'liquidezforce_proyeccion_' + new Date().getTime() + '.png';
-    link.href = url;
-    link.click();
-    alert('🖼️ Imagen exportada exitosamente');
-}
+        };
     </script>
 </body>
 </html>
