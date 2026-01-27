@@ -45,19 +45,26 @@
                     <a href="#" class="pentagon-link pentagon-link-active">
                         <span class="text-sm font-semibold">💧 Liquidez</span>
                     </a>
-                    <a href="sueldopro.html" class="pentagon-link">
+                    <a href="https://sueldopro-2026.vercel.app" target="_blank" class="pentagon-link">
                         <span class="text-sm font-semibold">👥 SueldoPro</span>
                     </a>
-                    <a href="marginaxis.html" class="pentagon-link">
-                        <span class="text-sm font-semibold">📊 MarginAxis</span>
+                    <a href="https://margin-master-pro-pboy.vercel.app" target="_blank" class="pentagon-link">
+                        <span class="text-sm font-semibold">📊 MarginMaster</span>
                     </a>
-                    <a href="taxmaster.html" class="pentagon-link">
-                        <span class="text-sm font-semibold">🏛️ TaxMaster</span>
+                    <a href="https://lead-target.vercel.app" target="_blank" class="pentagon-link">
+                        <span class="text-sm font-semibold">🎯 LeadTarget</span>
                     </a>
-                    <a href="debtforge.html" class="pentagon-link">
-                        <span class="text-sm font-semibold">💳 DebtForge</span>
+                    <a href="https://wealth-armor-ai.vercel.app" target="_blank" class="pentagon-link">
+                        <span class="text-sm font-semibold">🛡️ WealthArmor</span>
                     </a>
                 </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden text-blue-400 p-2 hover:bg-gray-800 rounded-lg transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
                 
                 <!-- Currency Selector -->
                 <div class="flex items-center gap-3">
@@ -74,6 +81,27 @@
             </div>
         </div>
     </nav>
+    
+    <!-- Mobile Menu (Hidden by default) -->
+    <div id="mobileMenu" class="hidden md:hidden pentagon-nav border-t border-gray-700">
+        <div class="container mx-auto px-4 py-3 space-y-2">
+            <a href="#" class="block px-4 py-3 rounded-lg bg-blue-900/30 border border-blue-500/50 text-blue-400 font-semibold">
+                💧 Liquidez Force (Actual)
+            </a>
+            <a href="https://sueldopro-2026.vercel.app" target="_blank" class="block px-4 py-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors text-gray-300">
+                👥 SueldoPro
+            </a>
+            <a href="https://margin-master-pro-pboy.vercel.app" target="_blank" class="block px-4 py-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors text-gray-300">
+                📊 MarginMaster Pro
+            </a>
+            <a href="https://lead-target.vercel.app" target="_blank" class="block px-4 py-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors text-gray-300">
+                🎯 Lead Target
+            </a>
+            <a href="https://wealth-armor-ai.vercel.app" target="_blank" class="block px-4 py-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors text-gray-300">
+                🛡️ Wealth Armor AI
+            </a>
+        </div>
+    </div>
 
     <!-- ============================================
          MAIN CONTAINER
@@ -605,9 +633,9 @@
                 <div class="flex flex-wrap items-center justify-center gap-4 mb-4">
                     <span class="badge badge-primary">💧 Liquidez</span>
                     <span class="badge badge-primary">👥 SueldoPro</span>
-                    <span class="badge badge-primary">📊 MarginAxis</span>
-                    <span class="badge badge-primary">🏛️ TaxMaster</span>
-                    <span class="badge badge-primary">💳 DebtForge</span>
+                    <span class="badge badge-primary">📊 MarginMaster</span>
+                    <span class="badge badge-primary">🎯 LeadTarget</span>
+                    <span class="badge badge-primary">🛡️ WealthArmor</span>
                 </div>
                 
                 <div class="text-xs text-gray-500">
@@ -634,6 +662,27 @@
 
     <!-- Load Script -->
     <script src="script.js"></script>
+    
+    <!-- Mobile Menu Toggle -->
+    <script>
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileMenu) {
+                mobileMenu.classList.toggle('hidden');
+            }
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            if (mobileMenu && mobileMenuBtn && 
+                !mobileMenu.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    </script>
     
     <!-- Update Quick Stats on calculation -->
     <script>

@@ -176,14 +176,14 @@ function showPentagonSyncNotification(message) {
         <div class="flex items-start gap-3">
             <div class="text-2xl">🔗</div>
             <div class="flex-1">
-                <h4 class="font-bold text-blue-400 mb-1">Pentagon Sync Activo</h4>
+                <h4 class="font-bold text-blue-400 mb-1">🎯 Pentagon Sync Detectado</h4>
                 <p class="text-sm text-gray-300 whitespace-pre-line">${message}</p>
                 <div class="mt-3 flex gap-2">
                     <button onclick="importAllPentagonData()" class="btn-cyber btn-primary text-xs px-3 py-1">
-                        Importar Datos
+                        ⚡ Importar Datos
                     </button>
                     <button onclick="dismissSync()" class="btn-cyber btn-secondary text-xs px-3 py-1">
-                        Omitir
+                        ✕ Omitir
                     </button>
                 </div>
             </div>
